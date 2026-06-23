@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🤖 Telegram Bots Suite — Full-Featured Bot Collection</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: #2a2a3a;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --text: #e8e8f0;
+    --muted: #8888aa;
+    --green: #00e676;
+    --yellow: #ffd600;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; line-height: 1.6; }
+
+  /* Nav */
+  nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .nav-logo { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
+  .nav-links { display: flex; gap: 1.5rem; }
+  .nav-links a { color: var(--muted); text-decoration: none; transition: color .2s; }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* Hero */
+  .hero { text-align: center; padding: 5rem 2rem 4rem; background: radial-gradient(ellipse at 50% 0%, rgba(0,212,255,.08) 0%, transparent 70%); }
+  .hero-badge { display: inline-block; background: rgba(0,212,255,.1); border: 1px solid rgba(0,212,255,.3); color: var(--accent); padding: .3rem 1rem; border-radius: 999px; font-size: .85rem; margin-bottom: 1.5rem; }
+  .hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; margin-bottom: 1rem; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { font-size: 1.15rem; color: var(--muted); max-width: 600px; margin: 0 auto 2.5rem; }
+  .hero-stats { display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 2rem; font-weight: 800; color: var(--accent); }
+  .stat-label { font-size: .85rem; color: var(--muted); }
+  .btn { display: inline-flex; align-items: center; gap: .5rem; padding: .75rem 1.75rem; border-radius: 8px; font-weight: 600; text-decoration: none; transition: all .2s; cursor: pointer; border: none; font-size: 1rem; }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #00b8d9; transform: translateY(-1px); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+  /* Section */
+  section { padding: 4rem 2rem; max-width: 1200px; margin: 0 auto; }
+  .section-title { font-size: 1.8rem; font-weight: 700; margin-bottom: .5rem; }
+  .section-sub { color: var(--muted); margin-bottom: 2.5rem; }
+
+  /* Bot Grid */
+  .bots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.5rem; }
+  .bot-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.75rem; transition: all .2s; position: relative; overflow: hidden; }
+  .bot-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .bot-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,212,255,.1); }
+  .bot-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  .bot-icon { font-size: 2.2rem; }
+  .bot-meta { flex: 1; }
+  .bot-name { font-size: 1.1rem; font-weight: 700; }
+  .bot-num { font-size: .8rem; color: var(--accent); font-weight: 600; }
+  .bot-desc { color: var(--muted); font-size: .9rem; margin-bottom: 1.25rem; line-height: 1.5; }
+  .bot-features { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.25rem; }
+  .feature-tag { background: rgba(0,212,255,.08); border: 1px solid rgba(0,212,255,.2); color: var(--accent); padding: .2rem .6rem; border-radius: 999px; font-size: .75rem; }
+  .bot-langs { display: flex; gap: .3rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .lang-tag { font-size: .8rem; background: var(--surface); border: 1px solid var(--border); padding: .15rem .5rem; border-radius: 4px; }
+  .bot-footer { display: flex; align-items: center; justify-content: space-between; }
+  .status-badge { display: flex; align-items: center; gap: .4rem; font-size: .8rem; color: var(--green); }
+  .status-dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* Features section */
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.25rem; }
+  .feature-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
+  .feature-icon { font-size: 2rem; margin-bottom: .75rem; }
+  .feature-title { font-weight: 700; margin-bottom: .4rem; }
+  .feature-desc { color: var(--muted); font-size: .9rem; }
+
+  /* Deploy section */
+  .deploy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+  .deploy-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
+  .deploy-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 1rem; display: flex; align-items: center; gap: .5rem; }
+  .code-block { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; font-family: 'Courier New', monospace; font-size: .85rem; color: var(--accent); overflow-x: auto; }
+  .step { display: flex; gap: 1rem; margin-bottom: 1rem; }
+  .step-num { background: var(--accent); color: #000; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .8rem; flex-shrink: 0; margin-top: .1rem; }
+  .step-text { color: var(--muted); font-size: .9rem; }
+  .step-text strong { color: var(--text); }
+
+  /* Footer */
+  footer { background: var(--surface); border-top: 1px solid var(--border); padding: 2rem; text-align: center; color: var(--muted); font-size: .9rem; }
+  footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">🤖 BotSuite</div>
+  <div class="nav-links">
+    <a href="#bots">Bots</a>
+    <a href="#features">Features</a>
+    <a href="#deploy">Deploy</a>
+    <a href="https://github.com" target="_blank">GitHub</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">✨ 8 Production-Ready Telegram Bots</div>
+  <h1>The Ultimate <span>Telegram Bot</span> Suite</h1>
+  <p>Full-featured, multi-language, admin-panel-equipped bots ready to deploy on Render or Railway in minutes.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">8</div><div class="stat-label">Bots</div></div>
+    <div class="stat"><div class="stat-num">8</div><div class="stat-label">Languages</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Open Source</div></div>
+    <div class="stat"><div class="stat-num">Free</div><div class="stat-label">Hosting</div></div>
+  </div>
+  <div class="hero-btns">
+    <a href="https://github.com" class="btn btn-primary">⭐ View on GitHub</a>
+    <a href="#deploy" class="btn btn-outline">🚀 Deploy Guide</a>
+  </div>
+</div>
+
+<section id="bots">
+  <div class="section-title">🤖 All 8 Bots</div>
+  <div class="section-sub">Each bot is fully independent, deployable separately, with admin panel & multi-language support.</div>
+  <div class="bots-grid">
+
+    <div class="bot-card">
+      <div class="bot-header">
+        <div class="bot-icon">📥</div>
+        <div class="bot-meta">
+          <div class="bot-num">BOT 1</div>
+          <div class="bot-name">Downloader Bot</div>
+        </div>
+      </div>
+      <div class="bot-desc">Download media from YouTube, Instagram, TikTok & Twitter. Split, merge, compress PDF & EPUB files.</div>
+      <div class="bot-features">
+        <span class="feature-tag">YouTube</span><span class="feature-tag">Instagram</span>
+        <span class="feature-tag">TikTok</span><span class="feature-tag">PDF Tools</span>
+        <span class="feature-tag">EPUB</span>
+      </div>
+      <div class="bot-langs">🇬🇧 🇵🇰 🇨🇳 🇷🇺 🇸🇦 🇫🇷 🇪🇸 🇩🇪</div>
+      <div class="bot-footer">
+        <div class="status-badge"><div class="status-dot"></div>Ready to Deploy</div>
+        <a href="#deploy" class="btn btn-outline" style="padding:.4rem .9rem;font-size:.85rem">Deploy →</a>
+      </div>
+    </div>
+
+    <div class="bot-card">
+      <div class="bot-header">
+        <div class="bot-icon">🌍</div>
+        <div class="bot-meta">
+          <div class="bot-num">BOT 2</div>
+          <div class="bot-name">Document Translator</div>
+        </div>
+      </div>
+      <div class="bot-desc">Upload PDF, DOCX, or TXT files and get them translated into 12 languages. Returns translated file.</div>
+      <div class="bot-features">
+        <span class="feature-tag">PDF</span><span class="feature-tag">DOCX</span>
+        <span class="feature-tag">TXT</span><span class="feature-tag">12 Languages</span>
+      </div>
+      <div class="bot-langs">🇬🇧 🇵🇰 🇨🇳 🇷🇺 🇸🇦 🇫🇷 🇪🇸 🇩🇪 🇯🇵 🇰🇷</div>
+      <div class="bot-footer">
+        <div class="status-badge"><div class="status-dot"></div>Ready to Deploy</div>
+        <a href="#deploy" class="btn btn-outline" style="padding:.4rem .9rem;font-size:.85rem">Deploy →</a>
+      </div>
+    </div>
+
+    <div class="bot-card">
+      <div class="bot-header">
+        <div class="bot-icon">🎌</div>
+        <div class="bot-meta">
+          <div class="bot-num">BOT 3</div>
+          <div class="bot-name">Manga Translation Bot</div>
+        </div>
+      </div>
+      <div class="bot-desc">OCR text from manga pages, translate speech bubbles, colorize B&W pages. Proper Urdu Nastaliq rendering.</div>
+      <div class="bot-features">
+        <span class="feature-tag">OCR</span><span class="feature-tag">Translation</span>
+        <span class="feature-tag">Colorize</span><span class="feature-tag">Urdu Nastaliq</span>
+      </div>
+      <div class="bot-langs">🇬🇧 🇵🇰 🇨🇳 🇷🇺 🇸🇦 🇫🇷 🇪🇸 🇩🇪</div>
+      <div class="bot-footer">
+        <div class="status-badge"><div class="status-dot"></div>Ready to Deploy</div>
+        <a href="#deploy" class="btn btn-outline" style="padding:.4rem .9rem;font-size:.85rem">Deploy →</a>
+      </div>
+    </div>
+
+    <div class="bot-card">
+      <div class="bot-header">
+        <div class="bot-icon">🧠</div>
+        <div class="bot-meta">
+          <div class="bot-num">BOT 4</div>
+          <div class="bot-name">Quiz Bot</div>
+        </div>
+      </div>
+      <div class="bot-desc">8 categories of quizzes with daily challenges, timed questions, leaderboard, and speed bonuses.</div>
+      <div class="bot-features">
+        <span class="feature-tag">8 Categories</span><span class="feature-tag">Daily Challenge</span>
+        <span class="feature-tag">Leaderboard</span><span class="feature-tag">Speed Bonus</span>
+      </div>
+      <div class="bot-langs">🇬🇧 🇵🇰 🇨🇳 🇷🇺 🇸🇦 🇫🇷 🇪🇸 🇩🇪</div>
+      <div class="bot-footer">
+        <div class="status-badge"><div class="status-dot"></div>Ready to Deploy</div>
+        <a href="#deploy" class="btn btn-outline" style="padding:.4rem .9rem;font-size:.85rem">Deploy →</a>
+      </div>
+    </div>
+
+    <div class="bot-card">
+      <div class="bot-header">
+        <div class="bot-icon">🎮</div>
+        <div class="bot-meta">
+          <div class="bot-num">BOT 5</div>
+          <div class="bot-name">Games Bot</div>
+        </div>
+      </div>
+      <div class="bot-desc">Word Guess, Number Guess, Math Challenge, Hangman — all with scores, streaks, and leaderboard.</div>
+      <div class="bot-features">
+        <span class="feature-tag">Word Guess</span><span class="feature-tag">Hangman</span>
+        <span class="feature-tag">Math</span><span class="feature-tag">Number Guess</span>
+      </div>
+      <div class="bot-langs">🇬🇧 🇵🇰 🇨🇳 🇷🇺 🇸🇦 🇫🇷 🇪🇸 🇩🇪</div>
+      <div class="bot-footer">
+        <div class="status-badge"><div class="status-dot"></div>Ready to Deploy</div>
+        <a href="#deploy" class="btn btn-outline" style="padding:.4rem .9rem;font-size:.85rem">Deploy →</a>
+      </div>
+    </div>
+
+    <div class="bot-card">
+      <div class="bot-header">
+        <div class="bot-icon">🤖</div>
+        <div class="bot-meta">
+          <div class="bot-num">BOT 6</div>
+          <div class="bot-name">AI Assistant Bot</div>
+        </div>
+      </div>
+      <div class="bot-desc">GPT-4 powered chat with code helper, writing assistant, image analysis, and Urdu/Arabic modes.</div>
+      <div class="bot-features">
+        <span class="feature-tag">GPT-4</span><span class="feature-tag">Image Analysis</span>
+        <span class="feature-tag">Code Help</span><span class="feature-tag">Urdu Mode</span>
+      </div>
+      <div class="bot-langs">🇬🇧 🇵🇰 🇨🇳 🇷🇺 🇸🇦 🇫🇷 🇪🇸 🇩🇪</div>
+      <div class="bot-footer">
+        <div class="status-badge"><div class="status-dot"></div>Ready to Deploy</div>
+        <a href="#deploy" class="btn btn-outline" style="padding:.4rem .9rem;font-size:.85rem">Deploy →</a>
+      </div>
+    </div>
+
+    <div class="bot-card">
+      <div class="bot-header">
+        <div class="bot-icon">💰</div>
+        <div class="bot-meta">
+          <div class="bot-num">BOT 7</div>
+          <div class="bot-name">Finance Tracker Bot</div>
+        </div>
+      </div>
+      <div class="bot-desc">Log expenses & income, set budgets, view monthly reports, convert currencies. Quick-add with `-50 coffee`.</div>
+      <div class="bot-features">
+        <span class="feature-tag">Expenses</span><span class="feature-tag">Income</span>
+        <span class="feature-tag">Reports</span><span class="feature-tag">Currency</span>
+      </div>
+      <div class="bot-langs">🇬🇧 🇵🇰 🇨🇳 🇷🇺 🇸🇦 🇫🇷 🇪🇸 🇩🇪</div>
+      <div class="bot-footer">
+        <div class="status-badge"><div class="status-dot"></div>Ready to Deploy</div>
+        <a href="#deploy" class="btn btn-outline" style="padding:.4rem .9rem;font-size:.85rem">Deploy →</a>
+      </div>
+    </div>
+
+    <div class="bot-card">
+      <div class="bot-header">
+        <div class="bot-icon">📰</div>
+        <div class="bot-meta">
+          <div class="bot-num">BOT 8</div>
+          <div class="bot-name">News & Weather Bot</div>
+        </div>
+      </div>
+      <div class="bot-desc">Live weather for any city, top news by category & country, daily digest subscriptions.</div>
+      <div class="bot-features">
+        <span class="feature-tag">Weather</span><span class="feature-tag">News</span>
+        <span class="feature-tag">By Country</span><span class="feature-tag">Daily Digest</span>
+      </div>
+      <div class="bot-langs">🇬🇧 🇵🇰 🇨🇳 🇷🇺 🇸🇦 🇫🇷 🇪🇸 🇩🇪</div>
+      <div class="bot-footer">
+        <div class="status-badge"><div class="status-dot"></div>Ready to Deploy</div>
+        <a href="#deploy" class="btn btn-outline" style="padding:.4rem .9rem;font-size:.85rem">Deploy →</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="features" style="background: var(--surface); max-width: 100%; padding: 4rem 2rem;">
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <div class="section-title">⚡ Shared Features</div>
+    <div class="section-sub">Every bot includes these production-grade features out of the box.</div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🌐</div>
+        <div class="feature-title">8 Languages</div>
+        <div class="feature-desc">English, Urdu (Nastaliq), Chinese, Russian, Arabic, French, Spanish, German — user picks their language.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚙️</div>
+        <div class="feature-title">Admin Panel</div>
+        <div class="feature-desc">Full /admin command: user stats, broadcast messages, ban/unban users, promote admins, settings.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <div class="feature-title">Security</div>
+        <div class="feature-desc">Rate limiting, input validation, anti-spam, ban system, env-var secrets — no hardcoded tokens.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💾</div>
+        <div class="feature-title">SQLite Persistence</div>
+        <div class="feature-desc">WAL-mode SQLite with proper schema, user tracking, history, and stats — no external DB needed.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🚀</div>
+        <div class="feature-title">Webhook + Polling</div>
+        <div class="feature-desc">Auto-switches: webhook mode on Render/Railway, polling for local dev. Same code, zero config.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎨</div>
+        <div class="feature-title">Inline Keyboards</div>
+        <div class="feature-desc">Rich inline keyboard UX throughout — no plain text menus. Smooth, modern Telegram experience.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="deploy">
+  <div class="section-title">🚀 Deploy Guide</div>
+  <div class="section-sub">Deploy any bot to free hosting in under 5 minutes.</div>
+  <div class="deploy-grid">
+    <div class="deploy-card">
+      <div class="deploy-title">📋 Step 1: Get Bot Token</div>
+      <div class="step"><div class="step-num">1</div><div class="step-text">Open Telegram → search <strong>@BotFather</strong></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">Send <strong>/newbot</strong> → follow prompts</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Copy the token (looks like <strong>123456:ABC-DEF...</strong>)</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">Get your user ID from <strong>@userinfobot</strong></div></div>
+    </div>
+    <div class="deploy-card">
+      <div class="deploy-title">🌐 Deploy to Render (Free)</div>
+      <div class="step"><div class="step-num">1</div><div class="step-text">Fork the GitHub repo</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">Create new Web Service on <strong>render.com</strong></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Set root directory to <strong>bot1-downloader/</strong> (or whichever bot)</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">Add env vars: <strong>BOT_TOKEN</strong>, <strong>OWNER_IDS</strong></div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-text">After deploy, set <strong>WEBHOOK_URL</strong> to your Render URL</div></div>
+    </div>
+    <div class="deploy-card">
+      <div class="deploy-title">🚂 Deploy to Railway (Free)</div>
+      <div class="step"><div class="step-num">1</div><div class="step-text">Go to <strong>railway.app</strong> → New Project</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">Deploy from GitHub → select your fork</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Set root directory to the bot folder</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">Add env vars in Variables tab</div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-text">Generate domain → set as WEBHOOK_URL</div></div>
+    </div>
+    <div class="deploy-card">
+      <div class="deploy-title">💻 Run Locally</div>
+      <div class="code-block">
+cd bot4-quiz/<br>
+pip install -r requirements.txt<br>
+export BOT_TOKEN="your_token"<br>
+export OWNER_IDS="your_user_id"<br>
+python bot.py
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>🤖 Telegram Bots Suite — Open Source | Built with python-telegram-bot v21</p>
+  <p style="margin-top:.5rem"><a href="https://github.com">GitHub</a> · <a href="https://python-telegram-bot.org">python-telegram-bot</a> · <a href="https://render.com">Render</a> · <a href="https://railway.app">Railway</a></p>
+</footer>
+
+</body>
+</html>
